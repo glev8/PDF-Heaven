@@ -58,11 +58,13 @@ fileInput.addEventListener('change', async (e) => {
     state.srcBytes = new Uint8Array(buf);
     state.fileName = file.name || 'document.pdf';
     $('#docTitle').textContent = state.fileName;
-    await renderDocument();
+    // Reveal the editor BEFORE rendering so the viewer has a real width —
+    // rendering a display:none element gives clientWidth 0 and a blank canvas.
     landing.classList.add('hidden');
     topbar.classList.remove('hidden');
     viewer.classList.remove('hidden');
     dock.classList.remove('hidden');
+    await renderDocument();
     setTool('select');
   } catch (err) {
     console.error(err);
@@ -84,7 +86,10 @@ async function renderDocument(){
   state.pdfDoc = await loadingTask.promise;
 
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const targetWidth = Math.min(viewer.clientWidth - 20, 900);
+  // Guard against a zero/negative width (e.g. viewer not yet laid out): fall
+  // back to the window width, and never let the target drop below 200px.
+  const avail = (viewer.clientWidth || window.innerWidth || 390) - 20;
+  const targetWidth = Math.max(200, Math.min(avail, 900));
 
   for (let i = 1; i <= state.pdfDoc.numPages; i++){
     const page = await state.pdfDoc.getPage(i);
