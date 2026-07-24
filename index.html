@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0f19" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>PDF Heaven — Mobile PDF Editor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%84%3C/text%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%84%3C/text%3E%3C/svg%3E" />
+
+<!-- Libraries: PDF.js (render) + pdf-lib (save) — vendored locally, works offline -->
+<script src="assets/vendor/pdf.min.js"></script>
+<script src="assets/vendor/pdf-lib.min.js"></script>
+
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+
+<!-- ===== Landing / Upload ===== -->
+<section id="landing" class="landing">
+  <div class="landing-card">
+    <div class="logo">📄✨</div>
+    <h1>PDF Heaven</h1>
+    <p class="tagline">Add text, sign, delete pages &amp; save — right on your phone.</p>
+    <button id="pickBtn" class="btn-primary big">📂 Choose PDF</button>
+    <p class="hint">Everything happens on your device. Nothing is uploaded.</p>
+  </div>
+</section>
+
+<!-- ===== Top toolbar ===== -->
+<header id="topbar" class="topbar hidden">
+  <button id="newBtn" class="tb" title="Open another PDF">📂</button>
+  <div class="topbar-title" id="docTitle">document.pdf</div>
+  <button id="saveBtn" class="tb primary" title="Save PDF">💾 Save</button>
+</header>
+
+<!-- ===== Page viewer ===== -->
+<main id="viewer" class="viewer hidden"></main>
+
+<!-- ===== Bottom tool dock ===== -->
+<nav id="dock" class="dock hidden">
+  <button class="tool" data-tool="select"><span>🖐️</span><label>Move</label></button>
+  <button class="tool" data-tool="text"><span>🔤</span><label>Text</label></button>
+  <button class="tool" data-tool="sign"><span>✍️</span><label>Sign</label></button>
+  <button class="tool" data-tool="pages"><span>🗂️</span><label>Pages</label></button>
+</nav>
+
+<!-- ===== Text properties panel ===== -->
+<div id="textPanel" class="panel hidden">
+  <div class="panel-row">
+    <input id="txtInput" class="txt-input" type="text" placeholder="Type text…" />
+    <button id="txtDelete" class="mini danger" title="Delete">🗑️</button>
+  </div>
+  <div class="panel-row">
+    <label class="fld">
+      <span>Font</span>
+      <select id="txtFont">
+        <option value="Helvetica">Sans</option>
+        <option value="TimesRoman">Serif</option>
+        <option value="Courier">Mono</option>
+      </select>
+    </label>
+    <label class="fld chk">
+      <span>Bold</span>
+      <input id="txtBold" type="checkbox" />
+    </label>
+    <label class="fld color">
+      <span>Color</span>
+      <input id="txtColor" type="color" value="#111111" />
+    </label>
+  </div>
+  <div class="panel-row">
+    <label class="fld grow">
+      <span>Size <b id="txtSizeVal">18</b></span>
+      <input id="txtSize" type="range" min="8" max="72" value="18" />
+    </label>
+  </div>
+</div>
+
+<!-- ===== Signature modal ===== -->
+<div id="signModal" class="modal hidden">
+  <div class="modal-card">
+    <h3>Draw your signature</h3>
+    <div class="sign-wrap">
+      <canvas id="signCanvas"></canvas>
+    </div>
+    <div class="sign-controls">
+      <label class="fld color"><span>Ink</span><input id="signColor" type="color" value="#1a1a2e" /></label>
+      <label class="fld grow"><span>Brush <b id="signSizeVal">3</b></span><input id="signSize" type="range" min="1" max="12" value="3" /></label>
+      <button id="signClear" class="mini">↩︎ Clear</button>
+    </div>
+    <div class="modal-actions">
+      <button id="signCancel" class="btn-ghost">Cancel</button>
+      <button id="signAdd" class="btn-primary">Add to page</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Pages manager modal ===== -->
+<div id="pagesModal" class="modal hidden">
+  <div class="modal-card wide">
+    <h3>Pages <small>tap the 🗑️ to remove</small></h3>
+    <div id="pageGrid" class="page-grid"></div>
+    <div class="modal-actions">
+      <button id="pagesCancel" class="btn-ghost">Cancel</button>
+      <button id="pagesApply" class="btn-primary">Apply</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Busy overlay ===== -->
+<div id="busy" class="busy hidden"><div class="spinner"></div><span id="busyMsg">Working…</span></div>
+
+<!-- Hidden file input -->
+<input id="fileInput" type="file" accept="application/pdf,.pdf" hidden />
+
+<script src="assets/app.js"></script>
+</body>
+</html>
