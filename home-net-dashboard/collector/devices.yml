@@ -1,0 +1,16 @@
+# Manual device labels. Optional but nice — turns "192.168.1.42" into "Maya's iPhone".
+# Key by LAN IP (recommended: give each phone a DHCP reservation in the Deco app so the
+# IP is stable) or by the hostname AdGuard reports. The dashboard can also edit these live.
+#
+# devices:
+#   192.168.68.51:
+#     name: "Maya's iPhone"
+#     type: iPhone
+#     os: iOS
+#   192.168.68.52:
+#     name: "Noa's Android"
+#     type: Android
+#     os: Android
+#   192.168.68.10: "Living Room TV"
+
+devices: {}

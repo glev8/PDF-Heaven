@@ -1,0 +1,6 @@
+# Local runtime data + secrets — never commit these.
+.env
+data/
+node_modules/
+dist/
+*.log

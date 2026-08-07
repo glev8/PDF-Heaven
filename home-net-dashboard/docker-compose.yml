@@ -1,0 +1,79 @@
+name: home-net-dashboard
+
+# Everything runs locally on your MacBook. No cloud, no external services.
+#
+# Services:
+#   adguard    - DNS server + per-device query log + content filtering (your data source)
+#   clickhouse - stores 30 days of request-level history (auto-expires older rows)
+#   collector  - tails AdGuard's log, enriches it, streams to ClickHouse + the live feed (REST + SSE API)
+#   web        - the dashboard UI
+#
+# Start with:  docker compose up -d
+# Then open:   http://localhost:8088   (dashboard)
+#              http://localhost:3000    (AdGuard admin, first-run setup)
+
+services:
+  adguard:
+    image: adguard/adguardhome:latest
+    container_name: hnd-adguard
+    restart: unless-stopped
+    ports:
+      - "53:53/tcp"       # DNS - this is what your devices point at
+      - "53:53/udp"
+      - "3000:3000/tcp"   # first-run setup wizard
+      - "8055:80/tcp"     # admin UI after setup
+    volumes:
+      - ./data/adguard/work:/opt/adguardhome/work
+      - ./data/adguard/conf:/opt/adguardhome/conf
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    container_name: hnd-clickhouse
+    restart: unless-stopped
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    environment:
+      CLICKHOUSE_DB: netmon
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-netmon}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-netmon}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    volumes:
+      - ./data/clickhouse:/var/lib/clickhouse
+      - ./clickhouse/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8123/ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  collector:
+    build: ./collector
+    container_name: hnd-collector
+    restart: unless-stopped
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    environment:
+      ADGUARD_URL: http://adguard:80
+      ADGUARD_USER: ${ADGUARD_USER:-admin}
+      ADGUARD_PASS: ${ADGUARD_PASS:-changeme}
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-netmon}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-netmon}
+      POLL_INTERVAL_MS: ${POLL_INTERVAL_MS:-3000}
+      PORT: 4000
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./collector/devices.yml:/app/devices.yml:ro
+
+  web:
+    build: ./web
+    container_name: hnd-web
+    restart: unless-stopped
+    depends_on:
+      - collector
+    ports:
+      - "8088:80"
