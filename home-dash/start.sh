@@ -48,7 +48,7 @@ cat <<EOF
 ✅ Stack is up.
 
    Dashboard:        http://localhost:8088
-   AdGuard setup:    http://localhost:3000   (do the 4-step first-run wizard once)
+   AdGuard setup:    http://localhost:3001   (do the 4-step first-run wizard once)
    Collector health: http://localhost:4000/api/health
 
 ──────────────────────────────────────────────────────────────

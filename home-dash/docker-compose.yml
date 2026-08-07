@@ -20,7 +20,7 @@ services:
     ports:
       - "53:53/tcp"       # DNS - this is what your devices point at
       - "53:53/udp"
-      - "3000:3000/tcp"   # first-run setup wizard
+      - "3001:3000/tcp"   # first-run setup wizard (host 3001 -> container 3000; 3000 often taken)
       - "8055:80/tcp"     # admin UI after setup
     volumes:
       - ./data/adguard/work:/opt/adguardhome/work

@@ -67,7 +67,7 @@ That's it. Open **http://localhost:8088**.
 
 ## First-run AdGuard setup (once)
 
-1. Open **http://localhost:3000** → run the wizard.
+1. Open **http://localhost:3001** → run the wizard.
 2. Set the **admin interface** to port `80` (inside the container) and DNS to `53`.
 3. Choose a username/password — put the **same values** in `.env` as `ADGUARD_USER` / `ADGUARD_PASS`, then `docker compose up -d` again so the collector can read the log.
 4. (Recommended) In AdGuard → **Filters → DNS blocklists**, add a family/adult list, and enable **SafeSearch** under **Settings → General**. This is your real parental-control lever.
@@ -79,7 +79,7 @@ That's it. Open **http://localhost:8088**.
 | URL | What |
 |-----|------|
 | http://localhost:8088 | **The dashboard** |
-| http://localhost:3000 | AdGuard first-run wizard |
+| http://localhost:3001 | AdGuard first-run wizard |
 | http://localhost:8055 | AdGuard admin (after setup) |
 | http://localhost:4000/api/health | Collector health check |
 
