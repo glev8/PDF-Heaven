@@ -36,13 +36,20 @@ Only point this at a network you own and administer.
 I built all the software. These two steps happen physically on your Mac and can't be done remotely:
 
 ### 1. Start the stack
-Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or [OrbStack](https://orbstack.dev/)), then:
+Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or [OrbStack](https://orbstack.dev/)) and open it once. Then:
 
 ```bash
 cd home-net-dashboard
-cp .env.example .env        # optional: edit passwords
-docker compose up -d
+./start.sh
 ```
+
+**Even easier — no Terminal:** in Finder, double-click **`Start Dashboard.command`**. It
+does the same thing in a Terminal window that pops up. (First time only: if macOS blocks
+it, right-click → **Open** → **Open** once.)
+
+`start.sh` / the `.command` file checks Docker, creates `.env`, boots everything, and — the
+helpful part — **prints your Mac's IP and the exact DNS value to type in step 2.** (If you'd
+rather do it by hand: `cp .env.example .env && docker compose up -d`.)
 
 ### 2. Point your network's DNS at the Mac
 This is what lets the dashboard *see* the other devices. Pick one:
@@ -107,3 +114,8 @@ Edit `collector/devices.yml` (map an IP to a name/type), or just rename devices 
 - The Mac must be **awake and online** to collect. For 24/7 capture, disable App Nap / keep it plugged in, or move the stack to an always-on mini-PC later (same compose file).
 - MAC addresses (and thus vendor) are only available if AdGuard can see them; behind a Deco you'll usually classify by hostname — the **Devices** tab lets you fix any label.
 - Modern phones randomize MACs; pin a device to a person via a DHCP reservation + a label.
+- **Encrypted DNS can bypass this.** iPhones with **iCloud Private Relay** on, or apps using
+  their own DoH/DoT, resolve names without asking your DNS — so they won't appear. On the
+  phones you want full visibility from, turn **Private Relay off** (Settings → [name] → iCloud
+  → Private Relay) and, in AdGuard, enable **Settings → General → Block DoH/known bypass**
+  so devices fall back to your DNS. Even then, the content limit above still holds.
