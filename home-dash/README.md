@@ -39,7 +39,7 @@ I built all the software. These two steps happen physically on your Mac and can'
 Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or [OrbStack](https://orbstack.dev/)) and open it once. Then:
 
 ```bash
-cd home-net-dashboard
+cd home-dash
 ./start.sh
 ```
 

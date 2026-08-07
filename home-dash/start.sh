@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-command startup for the Home Network Dashboard (run this on your Mac).
 #
-#   cd home-net-dashboard
+#   cd home-dash
 #   ./start.sh
 #
 # It boots the whole stack and then tells you the *exact* DNS value to enter,
