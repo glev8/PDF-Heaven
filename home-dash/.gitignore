@@ -4,3 +4,8 @@ data/
 node_modules/
 dist/
 *.log
+
+# The repo root .gitignore ignores package.json — re-include ours, they're required.
+!package.json
+!collector/package.json
+!web/package.json
